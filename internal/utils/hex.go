@@ -24,4 +24,3 @@ func HexToPrivKey(s string) (ed25519.PrivateKey, error) {
 		return nil, fmt.Errorf("非法 ed25519 私钥长度: %d 字节", len(b))
 	}
 }
-

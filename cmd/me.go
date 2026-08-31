@@ -53,6 +53,9 @@ func runMe(cmd *cobra.Command, args []string) error {
 	} else {
 		fmt.Printf("body: %s\n", string(respBody))
 	}
+	if code == http.StatusUnauthorized {
+		fmt.Println("access_token 可能已过期（约15分钟），可执行 refresh 换发新 token 后重试")
+	}
 	return nil
 }
 
@@ -68,5 +71,9 @@ func printInfoMe(m model.InfoMe) {
 	} else {
 		fmt.Println("github_id:     -")
 	}
-	fmt.Printf("github_login:  %s\n", m.GitHubLogin)
+	if m.GitHubLogin != nil {
+		fmt.Printf("github_login:  %s\n", *m.GitHubLogin)
+	} else {
+		fmt.Println("github_login:  -")
+	}
 }

@@ -1,0 +1,16 @@
+# dnappcli 配置模板。
+# 用法：复制本文件为 config.yaml 后按需填写；config.yaml 已被 .gitignore
+# 忽略，仅存在于本地，不会提交。
+# 注意：本文件与 server 端 config.example.yaml 同名但结构不同，互不通用。
+
+main:
+  isDebugMode: false
+
+log:
+  isColored: true
+
+# registercodeEnckey 是签发注册码所用的 ed25519 私钥（十六进制）。
+# 该 key 必须与 server 端 security.registercodeEnckey 保持一致，
+# 否则 server 无法验签通过 appcli 生成的注册码。
+security:
+  registercodeEnckey: ""

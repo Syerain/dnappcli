@@ -71,5 +71,3 @@ func ExecuteArgs(args []string) {
 func ServerURL() string {
 	return strings.TrimRight(serverURLFlag, "/")
 }
-
-

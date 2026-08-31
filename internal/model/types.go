@@ -1,15 +1,15 @@
 package model
 
-// RegisterBody 与 server internal/model.RegisterBody 结构一致，
-// 用于构造 /api/register 的请求体。
+// RegisterBody 与 server internal/model.RegisterBody 契约一致，
+// 用于构造 /api/v1/register 的请求体。
 // 注意：server 的 model 位于 internal/ 下无法被外部模块引用，
-// 因此在此按契约复刻一份。
+// 因此在此按 api.v1.md 复刻一份；JSON 字段名须与文档保持一致。
 type RegisterBody struct {
-	Username     string
-	Nickname     string
-	Password     string
-	Registercode string
-	Registerway  string
+	Registerway  string `json:"registerway"`
+	Username     string `json:"username"`
+	Nickname     string `json:"nickname"`
+	Password     string `json:"password"`
+	Registercode string `json:"registercode"`
 }
 
 // Response 描述 server 统一的响应外壳。
@@ -18,15 +18,18 @@ type Response struct {
 	Message string `json:"message"`
 }
 
-// LoginBody 与 server internal/model/LoginBody 结构一致，
-// 用于构造 /api/login 的请求体。
+// LoginBody 与 server internal/model.LoginBody 契约一致，
+// 用于构造 /api/v1/login 的请求体。
+// entrycode 为预留字段：legacy 方式不使用，留空即可。
 type LoginBody struct {
-	Loginway string `json:"loginway"`
-	Username string `json:"username"`
-	Password string `json:"password"`
+	Loginway  string `json:"loginway"`
+	Username  string `json:"username"`
+	Password  string `json:"password"`
+	Entrycode string `json:"entrycode,omitempty"`
 }
 
-// LoginResponse 对应 /api/login 成功时的返回体。
+// LoginResponse 对应 /api/v1/login 与 /api/v1/refresh-access-token
+// 成功时的返回体（两者形状一致，直接复用）。
 type LoginResponse struct {
 	AccessToken  string `json:"access_token"`
 	RefreshToken string `json:"refresh_token"`
@@ -41,18 +44,37 @@ type TokenData struct {
 // InfoMe 对应 server GET /api/v1/user/me 成功时返回的用户信息体。
 // server 的 InfoMeResponse 内嵌 model.InfoMe，JSON 序列化会平铺展开，
 // 因此这里以扁平结构对齐（RegisterTime 对应 server 的 time.Time -> JSON 字符串）。
+// github_id / github_login 在 server 端可空（null），故用指针接收。
 type InfoMe struct {
-	Uid          uint   `json:"uid"`
-	Username     string `json:"username"`
-	Nickname     string `json:"nickname"`
-	Email        string `json:"email"`
-	RegisterTime string `json:"register_time"`
-	Role         string `json:"role"`
-	GitHubID     *int64 `json:"github_id"`
-	GitHubLogin  string `json:"github_login"`
+	Uid          uint    `json:"uid"`
+	Username     string  `json:"username"`
+	Nickname     string  `json:"nickname"`
+	Email        string  `json:"email"`
+	RegisterTime string  `json:"register_time"`
+	Role         string  `json:"role"`
+	GitHubID     *int64  `json:"github_id"`
+	GitHubLogin  *string `json:"github_login"`
 }
 
 // MeResponse 对应 GET /api/v1/user/me 的响应体。
 type MeResponse struct {
 	InfoMe
+}
+
+// RefreshAccessTokenBody 与 server 的 refresh-access-token 请求体契约一致，
+// 用于构造 /api/v1/refresh-access-token 的请求体。
+// 响应体形状与 LoginResponse 相同（access_token + refresh_token），直接复用。
+type RefreshAccessTokenBody struct {
+	RefreshToken string `json:"refresh_token"`
+}
+
+// SignoutBody 与 server internal/model.SignoutBody 的请求字段契约一致，
+// 用于构造 /api/v1/user/signout 的请求体：
+//   - refresh_token 指称"本会话"（必填；吊销后立即无法再刷新）
+//   - session 为预留字段，当前必须省略或为空数组，非空会被 server 拒绝（400）
+//   - uid 永远由 server 从 JWT claims 注入，绝不由请求体携带
+
+type SignoutBody struct {
+	RefreshToken string   `json:"refresh_token"`
+	Session      []string `json:"session,omitempty"`
 }
