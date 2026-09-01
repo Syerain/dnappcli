@@ -145,7 +145,7 @@ func (e *lineEditor) tabComplete() bool {
 	if strings.Contains(s, " ") {
 		return false
 	}
-	names := []string{"login", "register", "registercode", "refresh", "me", "signout", "sudo", "help", "exit"}
+	names := []string{"login", "register", "registercode", "refresh", "me", "calendar", "signout", "sudo", "help", "exit"}
 	for _, n := range names {
 		if len(s) > 0 && strings.HasPrefix(n, s) {
 			e.buf = []rune(n)
@@ -411,6 +411,9 @@ func printREPLHelp() {
 	fmt.Print("  register <username> <password> <nickname> [registercode]  注册新用户（注册码可选，留空自动生成）\r\n")
 	fmt.Print("  registercode [--magicword X] [--expire 60m]  生成注册码\r\n")
 	fmt.Print("  me                                     获取当前登录用户信息\r\n")
+	fmt.Print("  calendar get                           获取当前用户的课表\r\n")
+	fmt.Print("  calendar put --slot \"1:480:570:数学\" ... 全量替换课表（--clear 清空）\r\n")
+	fmt.Print("  calendar delete                        删除课表（幂等）\r\n")
 	fmt.Print("  sudo                                   访问管理员接口（需 admin 角色）\r\n")
 	fmt.Print("  refresh                                用 refresh_token 换发新 token 对（旧 refresh_token 作废）\r\n")
 	fmt.Print("  signout                                退出登录（吊销本会话 refresh_token）\r\n")

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 
 	"github.com/Syerain/dnappcli/internal/client"
 	"github.com/Syerain/dnappcli/internal/model"
@@ -12,14 +13,19 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var meFlags struct {
+	username string
+}
+
 var meCmd = &cobra.Command{
 	Use:   "me",
 	Short: "获取当前登录用户信息",
-	Long:  "读取 data.yaml 中的 access_token，调用 GET /api/v1/user/me 获取当前用户信息。",
+	Long:  "读取 data.yaml 中的 access_token，调用 GET /api/v1/user/{username}/me 获取当前用户信息。username 优先取 --username，否则读 data.yaml 中 login 保存的用户名。",
 	RunE:  runMe,
 }
 
 func init() {
+	meCmd.Flags().StringVar(&meFlags.username, "username", "", "用户名（默认读 data.yaml 中保存的 username）")
 	RootCmd.AddCommand(meCmd)
 }
 
@@ -28,10 +34,15 @@ func runMe(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return err
 	}
+	username, err := ResolveUsername(meFlags.username, td)
+	if err != nil {
+		return err
+	}
 
 	ctx := context.Background()
 	c := client.New(ServerURL())
-	code, respBody, err := c.GetJSON(ctx, "/api/v1/user/me", td.AccessToken)
+	path := "/api/v1/user/" + url.PathEscape(username) + "/me"
+	code, respBody, err := c.GetJSON(ctx, path, td.AccessToken)
 	if err != nil {
 		return fmt.Errorf("me request failed: %w", err)
 	}
@@ -47,14 +58,12 @@ func runMe(cmd *cobra.Command, args []string) error {
 	}
 
 	// 非 200：按统一错误外壳打印
-	var resp model.Response
-	if jerr := json.Unmarshal(respBody, &resp); jerr == nil {
-		fmt.Printf("message: %s\n", resp.Message)
-	} else {
-		fmt.Printf("body: %s\n", string(respBody))
-	}
+	printErrorResponse(respBody)
 	if code == http.StatusUnauthorized {
 		fmt.Println("access_token 可能已过期（约15分钟），可执行 refresh 换发新 token 后重试")
+	}
+	if code == http.StatusForbidden {
+		fmt.Println("路径中的 username 与认证身份不一致，可执行 login 后重试")
 	}
 	return nil
 }

@@ -32,9 +32,40 @@ func LoadTokenData() (*model.TokenData, error) {
 	return &td, nil
 }
 
-// SaveTokenData 将 access/refresh token 写入 data.yaml。
+// ResolveUsername 决定本次请求路径使用的 username：
+// 优先显式指定（--username），其次 data.yaml 中 login 保存的值。
+func ResolveUsername(explicit string, td *model.TokenData) (string, error) {
+	if explicit != "" {
+		return explicit, nil
+	}
+	if td != nil && td.Username != "" {
+		return td.Username, nil
+	}
+	return "", fmt.Errorf("缺少 username：请先执行 login，或用 --username 显式指定")
+}
+
+// loadStoredUsername 宽松读取 data.yaml 已保存的 username（不校验 token，供覆写时保留）。
+func loadStoredUsername() string {
+	data, err := os.ReadFile(tokenFilePath)
+	if err != nil {
+		return ""
+	}
+	var td model.TokenData
+	if err := yaml.Unmarshal(data, &td); err != nil {
+		return ""
+	}
+	return td.Username
+}
+
+// SaveTokenData 将 access/refresh token 写入 data.yaml，保留已保存的 username。
 func SaveTokenData(accessToken, refreshToken string) error {
+	return SaveTokenDataFull(loadStoredUsername(), accessToken, refreshToken)
+}
+
+// SaveTokenDataFull 将 username 与 token 对写入 data.yaml。
+func SaveTokenDataFull(username, accessToken, refreshToken string) error {
 	td := model.TokenData{
+		Username:     username,
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,
 	}

@@ -35,8 +35,11 @@ type LoginResponse struct {
 	RefreshToken string `json:"refresh_token"`
 }
 
-// TokenData 对应保存在 data.yaml 中的 token 信息。
+// TokenData 对应保存在 data.yaml 中的会话信息。
+// username 由 login 写入：/user/{username}/me 与 calendar 系列接口的
+// 路径段需要它（旧版 data.yaml 无此字段，重新 login 即可补上）。
 type TokenData struct {
+	Username     string `yaml:"username,omitempty"`
 	AccessToken  string `yaml:"access_token"`
 	RefreshToken string `yaml:"refresh_token"`
 }
@@ -56,7 +59,7 @@ type InfoMe struct {
 	GitHubLogin  *string `json:"github_login"`
 }
 
-// MeResponse 对应 GET /api/v1/user/me 的响应体。
+// MeResponse 对应 GET /api/v1/user/{username}/me 的响应体。
 type MeResponse struct {
 	InfoMe
 }
@@ -77,4 +80,36 @@ type RefreshAccessTokenBody struct {
 type SignoutBody struct {
 	RefreshToken string   `json:"refresh_token"`
 	Session      []string `json:"session,omitempty"`
+}
+
+// CalendarItemBody 与 server internal/model.CalendarItemBody 契约一致，
+// 用于构造 PUT /api/v1/user/{username}/calendar 的请求体。
+// weekday 为 0-6（0=周日）；start_min/end_min 为距当天 00:00 的分钟数，
+// server 强制 0 <= start_min < end_min <= 1440，title 非空（1-255 字符）。
+type CalendarItemBody struct {
+	Weekday  int    `json:"weekday"`
+	StartMin int    `json:"start_min"`
+	EndMin   int    `json:"end_min"`
+	Title    string `json:"title"`
+}
+
+// CalendarPutBody 对应 PUT /api/v1/user/{username}/calendar 的请求体：
+// records 为全量课表（可为空数组表示清空，上限 200 条）。
+// uid 由 server 从 JWT claims 注入，绝不由请求体携带。
+type CalendarPutBody struct {
+	Records []CalendarItemBody `json:"records"`
+}
+
+// CalendarItem 对应 server 课表响应中的单条课程条目。
+type CalendarItem struct {
+	Weekday  int    `json:"weekday"`
+	StartMin int    `json:"start_min"`
+	EndMin   int    `json:"end_min"`
+	Title    string `json:"title"`
+}
+
+// CalendarGetResponse 对应 GET /api/v1/user/{username}/calendar 的响应体。
+type CalendarGetResponse struct {
+	CalendarID uint           `json:"calendar_id"`
+	Records    []CalendarItem `json:"records"`
 }

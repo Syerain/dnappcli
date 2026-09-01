@@ -69,6 +69,16 @@ func (c *Client) PostJSON(ctx context.Context, path, token string, body any) (st
 	return c.DoJSON(ctx, http.MethodPost, path, token, body)
 }
 
+// PutJSON 向 path 发送带可选 token 的 JSON PUT 请求。
+func (c *Client) PutJSON(ctx context.Context, path, token string, body any) (statusCode int, respBody []byte, err error) {
+	return c.DoJSON(ctx, http.MethodPut, path, token, body)
+}
+
+// DeleteJSON 向 path 发送带可选 token 的 DELETE 请求。
+func (c *Client) DeleteJSON(ctx context.Context, path, token string) (statusCode int, respBody []byte, err error) {
+	return c.DoJSON(ctx, http.MethodDelete, path, token, nil)
+}
+
 // GetJSON 向 path 发送带可选 token 的 GET 请求。
 func (c *Client) GetJSON(ctx context.Context, path, token string) (statusCode int, respBody []byte, err error) {
 	return c.DoJSON(ctx, http.MethodGet, path, token, nil)

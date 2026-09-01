@@ -80,7 +80,7 @@ func DoLogin(serverURL, username, password string) error {
 		fmt.Printf("access_token:  %s\n", loginResp.AccessToken)
 		fmt.Printf("refresh_token: %s\n", loginResp.RefreshToken)
 
-		if err := SaveTokenData(loginResp.AccessToken, loginResp.RefreshToken); err != nil {
+		if err := SaveTokenDataFull(username, loginResp.AccessToken, loginResp.RefreshToken); err != nil {
 			return fmt.Errorf("save token data: %w", err)
 		}
 		fmt.Println("token 已保存到 data.yaml")
