@@ -255,5 +255,7 @@ func hintCalendar(code int) {
 		fmt.Println("路径中的 username 与认证身份不一致，可执行 login 后重试")
 	case http.StatusNotFound:
 		fmt.Println("尚未创建课表，可执行 calendar put 创建")
+	case http.StatusRequestEntityTooLarge:
+		fmt.Println("请求体超过服务端 1 MiB 上限")
 	}
 }

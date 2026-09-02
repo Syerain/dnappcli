@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/Syerain/dnappcli/internal/client"
 	"github.com/Syerain/dnappcli/internal/model"
@@ -74,8 +75,21 @@ func DoRefresh(serverURL string) error {
 	} else {
 		fmt.Printf("body: %s\n", string(respBody))
 	}
-	if code == http.StatusUnauthorized || code == http.StatusBadRequest {
-		fmt.Println("refresh_token 可能已失效或被吊销，请重新 login")
+
+	// 服务端（>= 0.6.1-fix）的错误契约：
+	//   401 details::token expired              —— refresh_token 已过期
+	//   401 details::invalid token              —— 伪造/格式非法
+	//   401 details::incorrect user login params —— 不在库中或已被吊销
+	//   400 details::must not be null           —— refresh_token 字段缺失
+	switch {
+	case code == http.StatusBadRequest:
+		fmt.Println("请求被服务端拒绝（refresh_token 缺失），请检查后重试")
+	case code == http.StatusUnauthorized && strings.Contains(resp.Message, "token expired"):
+		fmt.Println("refresh_token 已过期，请重新 login")
+	case code == http.StatusUnauthorized && strings.Contains(resp.Message, "invalid token"):
+		fmt.Println("refresh_token 无效（伪造或格式非法），请重新 login")
+	case code == http.StatusUnauthorized:
+		fmt.Println("refresh_token 不在服务端库中或已被吊销，请重新 login")
 	}
 	return nil
 }

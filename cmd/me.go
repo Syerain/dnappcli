@@ -65,6 +65,9 @@ func runMe(cmd *cobra.Command, args []string) error {
 	if code == http.StatusForbidden {
 		fmt.Println("路径中的 username 与认证身份不一致，可执行 login 后重试")
 	}
+	if code == http.StatusNotFound {
+		fmt.Println("用户不存在（可能已被删除）")
+	}
 	return nil
 }
 
