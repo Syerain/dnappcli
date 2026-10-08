@@ -218,9 +218,12 @@ func parseCalendarSlot(s string) (model.CalendarItemBody, error) {
 	return it, nil
 }
 
-// printCalendar 以人类可读格式输出课表。
+// printCalendar 以人类可读格式输出课表（私有域响应，含 uid 与预留的 roaming 描述字段）。
 func printCalendar(cal *model.CalendarGetResponse) {
+	fmt.Printf("uid:         %d\n", cal.Uid)
 	fmt.Printf("calendar_id: %d\n", cal.CalendarID)
+	fmt.Printf("roaming:     description=%q annotation=%q（预留字段，当前恒为空）\n",
+		cal.Roaming.Description, cal.Roaming.Annotation)
 	if len(cal.Records) == 0 {
 		fmt.Println("records:     （空）")
 		return

@@ -36,7 +36,7 @@ type LoginResponse struct {
 }
 
 // TokenData 对应保存在 data.yaml 中的会话信息。
-// username 由 login 写入：/user/{username}/me 与 calendar 系列接口的
+// username 由 login 写入：/user/{username}/info 与 calendar 系列接口的
 // 路径段需要它（旧版 data.yaml 无此字段，重新 login 即可补上）。
 type TokenData struct {
 	Username     string `yaml:"username,omitempty"`
@@ -44,8 +44,8 @@ type TokenData struct {
 	RefreshToken string `yaml:"refresh_token"`
 }
 
-// InfoMe 对应 server GET /api/v1/user/me 成功时返回的用户信息体。
-// server 的 InfoMeResponse 内嵌 model.InfoMe，JSON 序列化会平铺展开，
+// InfoMe 对应 server GET /api/v1/user/{username}/info 成功时返回的用户信息体。
+// server 的 InfoMeResponse 内嵌 model.InfoUser，JSON 序列化会平铺展开，
 // 因此这里以扁平结构对齐（RegisterTime 对应 server 的 time.Time -> JSON 字符串）。
 // github_id / github_login 在 server 端可空（null），故用指针接收。
 type InfoMe struct {
@@ -59,7 +59,7 @@ type InfoMe struct {
 	GitHubLogin  *string `json:"github_login"`
 }
 
-// MeResponse 对应 GET /api/v1/user/{username}/me 的响应体。
+// MeResponse 对应 GET /api/v1/user/{username}/info 的响应体。
 type MeResponse struct {
 	InfoMe
 }
@@ -86,6 +86,7 @@ type SignoutBody struct {
 // 用于构造 PUT /api/v1/user/{username}/calendar 的请求体。
 // weekday 为 0-6（0=周日）；start_min/end_min 为距当天 00:00 的分钟数，
 // server 强制 0 <= start_min < end_min <= 1440，title 非空（1-255 字符）。
+// roaming 为预留描述字段：不传时 server 端取零值，当前无实际作用。
 type CalendarItemBody struct {
 	Weekday  int    `json:"weekday"`
 	StartMin int    `json:"start_min"`
@@ -100,16 +101,57 @@ type CalendarPutBody struct {
 	Records []CalendarItemBody `json:"records"`
 }
 
-// CalendarItem 对应 server 课表响应中的单条课程条目。
+// Roaming 与 server model.Roaming 契约一致：预留的描述性字段，当前恒为空字符串。
+// 私有域课表响应（整体与单条 records 内均）携带，公共域响应被剥离。
+type Roaming struct {
+	Description string `json:"description"`
+	Annotation  string `json:"annotation"`
+}
+
+// CalendarItem 对应 server 私有域课表响应中的单条课程条目
+// （GET /api/v1/user/{username}/calendar）。
 type CalendarItem struct {
-	Weekday  int    `json:"weekday"`
-	StartMin int    `json:"start_min"`
-	EndMin   int    `json:"end_min"`
-	Title    string `json:"title"`
+	Roaming    Roaming `json:"roaming"`
+	CalendarID uint    `json:"calendar_id"`
+	Weekday    int     `json:"weekday"`
+	StartMin   int     `json:"start_min"`
+	EndMin     int     `json:"end_min"`
+	Title      string  `json:"title"`
 }
 
 // CalendarGetResponse 对应 GET /api/v1/user/{username}/calendar 的响应体。
+// records 按 weekday、start_min 升序；课表存在但无条目时为 []。
 type CalendarGetResponse struct {
+	Roaming    Roaming        `json:"roaming"`
+	Uid        uint           `json:"uid"`
 	CalendarID uint           `json:"calendar_id"`
 	Records    []CalendarItem `json:"records"`
+}
+
+// PublicCalendarItem 对应公共域课表响应中的单条课程条目
+// （GET /api/v1/public/user/{username}/calendar，无 roaming 字段）。
+type PublicCalendarItem struct {
+	CalendarID uint   `json:"calendar_id"`
+	Weekday    int    `json:"weekday"`
+	StartMin   int    `json:"start_min"`
+	EndMin     int    `json:"end_min"`
+	Title      string `json:"title"`
+}
+
+// PublicCalendarGetResponse 对应 GET /api/v1/public/user/{username}/calendar
+// 的响应体（无 roaming，其余与私有域一致）。
+type PublicCalendarGetResponse struct {
+	Uid        uint                 `json:"uid"`
+	CalendarID uint                 `json:"calendar_id"`
+	Records    []PublicCalendarItem `json:"records"`
+}
+
+// PublicInfoGetResponse 对应 GET /api/v1/public/user/{username}/info 的
+// 脱敏资料响应体：不含 email、github_id、github_login。
+type PublicInfoGetResponse struct {
+	Uid          uint   `json:"uid"`
+	Username     string `json:"username"`
+	Nickname     string `json:"nickname"`
+	RegisterTime string `json:"register_time"`
+	Role         string `json:"role"`
 }

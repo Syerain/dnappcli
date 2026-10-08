@@ -20,7 +20,7 @@ var meFlags struct {
 var meCmd = &cobra.Command{
 	Use:   "me",
 	Short: "获取当前登录用户信息",
-	Long:  "读取 data.yaml 中的 access_token，调用 GET /api/v1/user/{username}/me 获取当前用户信息。username 优先取 --username，否则读 data.yaml 中 login 保存的用户名。",
+	Long:  "读取 data.yaml 中的 access_token，调用 GET /api/v1/user/{username}/info 获取当前用户信息。username 优先取 --username，否则读 data.yaml 中 login 保存的用户名。",
 	RunE:  runMe,
 }
 
@@ -41,7 +41,7 @@ func runMe(cmd *cobra.Command, args []string) error {
 
 	ctx := context.Background()
 	c := client.New(ServerURL())
-	path := "/api/v1/user/" + url.PathEscape(username) + "/me"
+	path := "/api/v1/user/" + url.PathEscape(username) + "/info"
 	code, respBody, err := c.GetJSON(ctx, path, td.AccessToken)
 	if err != nil {
 		return fmt.Errorf("me request failed: %w", err)
