@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/Syerain/dnappcli/internal/client"
 	"github.com/Syerain/dnappcli/internal/model"
 
 	"github.com/spf13/cobra"
@@ -29,7 +28,7 @@ func runSudo(cmd *cobra.Command, args []string) error {
 	}
 
 	ctx := context.Background()
-	c := client.New(ServerURL())
+	c := NewClient()
 	// 服务端 Sudo 当前仅返回 nil（无响应体），body 传 nil 即可。
 	code, respBody, err := c.PostJSON(ctx, "/api/v1/admin/sudo", td.AccessToken, nil)
 	if err != nil {

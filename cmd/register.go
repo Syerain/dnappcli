@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Syerain/dnappcli/internal/client"
 	"github.com/Syerain/dnappcli/internal/model"
 	"github.com/Syerain/dnappcli/internal/registercode"
 
@@ -97,7 +96,7 @@ func DoRegister(serverURL, username, password, nickname, rc string) error {
 	}
 
 	ctx := context.Background()
-	c := client.New(serverURL)
+	c := NewClientFor(serverURL)
 	code, respBody, err := c.PostJSON(ctx, "/api/v1/register", "", body)
 	if err != nil {
 		return fmt.Errorf("register request failed: %w", err)

@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Syerain/dnappcli/internal/client"
 	"github.com/Syerain/dnappcli/internal/model"
 
 	"github.com/spf13/cobra"
@@ -42,7 +41,7 @@ func DoRefresh(serverURL string) error {
 	body := model.RefreshAccessTokenBody{RefreshToken: td.RefreshToken}
 
 	ctx := context.Background()
-	c := client.New(serverURL)
+	c := NewClientFor(serverURL)
 	// 该端点为 public，无需 Authorization，token 传空。
 	code, respBody, err := c.PostJSON(ctx, "/api/v1/refresh-access-token", "", body)
 	if err != nil {

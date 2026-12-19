@@ -11,7 +11,6 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Syerain/dnappcli/internal/client"
 	"github.com/Syerain/dnappcli/internal/model"
 
 	"github.com/spf13/cobra"
@@ -91,7 +90,7 @@ func runCalendarGet(cmd *cobra.Command, args []string) error {
 	}
 
 	ctx := context.Background()
-	c := client.New(ServerURL())
+	c := NewClient()
 	code, respBody, err := c.GetJSON(ctx, path, td.AccessToken)
 	if err != nil {
 		return fmt.Errorf("calendar get request failed: %w", err)
@@ -141,7 +140,7 @@ func runCalendarPut(cmd *cobra.Command, args []string) error {
 	body := model.CalendarPutBody{Records: records}
 
 	ctx := context.Background()
-	c := client.New(ServerURL())
+	c := NewClient()
 	code, respBody, err := c.PutJSON(ctx, path, td.AccessToken, body)
 	if err != nil {
 		return fmt.Errorf("calendar put request failed: %w", err)
@@ -164,7 +163,7 @@ func runCalendarDelete(cmd *cobra.Command, args []string) error {
 	}
 
 	ctx := context.Background()
-	c := client.New(ServerURL())
+	c := NewClient()
 	code, respBody, err := c.DeleteJSON(ctx, path, td.AccessToken)
 	if err != nil {
 		return fmt.Errorf("calendar delete request failed: %w", err)

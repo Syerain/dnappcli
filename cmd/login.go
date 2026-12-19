@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/Syerain/dnappcli/internal/client"
 	"github.com/Syerain/dnappcli/internal/model"
 
 	"github.com/spf13/cobra"
@@ -63,7 +62,7 @@ func DoLogin(serverURL, username, password string) error {
 	}
 
 	ctx := context.Background()
-	c := client.New(serverURL)
+	c := NewClientFor(serverURL)
 	code, respBody, err := c.PostJSON(ctx, "/api/v1/login", "", body)
 	if err != nil {
 		return fmt.Errorf("login request failed: %w", err)

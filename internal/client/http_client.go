@@ -3,6 +3,7 @@ package client
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -16,12 +17,39 @@ type Client struct {
 	httpClient *http.Client
 }
 
-// New 构造一个 HTTP 客户端，baseURL 形如 "http://127.0.0.1:4703"。
-func New(baseURL string) *Client {
-	return &Client{
+// Option 用于定制底层 *http.Client（如 TLS 校验选项）。
+type Option func(*http.Client)
+
+// WithInsecureSkipVerify 跳过 TLS 证书校验，仅用于本地自签证书调试。
+// 生产环境不要使用。
+func WithInsecureSkipVerify() Option {
+	return func(c *http.Client) {
+		tr, ok := http.DefaultTransport.(*http.Transport)
+		var clone *http.Transport
+		if ok {
+			clone = tr.Clone()
+		} else {
+			clone = &http.Transport{}
+		}
+		if clone.TLSClientConfig == nil {
+			clone.TLSClientConfig = &tls.Config{}
+		}
+		clone.TLSClientConfig.InsecureSkipVerify = true
+		c.Transport = clone
+	}
+}
+
+// New 构造一个 HTTP 客户端，baseURL 形如 "http://127.0.0.1:4703"
+// 或 "https://127.0.0.1:4703"（server 开启 TLS 时），可选传入 Option。
+func New(baseURL string, opts ...Option) *Client {
+	c := &Client{
 		baseURL:    baseURL,
 		httpClient: &http.Client{Timeout: 10 * time.Second},
 	}
+	for _, opt := range opts {
+		opt(c.httpClient)
+	}
+	return c
 }
 
 // DoJSON 是通用请求入口：method 为 http.MethodGet/Post 等；
@@ -82,4 +110,11 @@ func (c *Client) DeleteJSON(ctx context.Context, path, token string) (statusCode
 // GetJSON 向 path 发送带可选 token 的 GET 请求。
 func (c *Client) GetJSON(ctx context.Context, path, token string) (statusCode int, respBody []byte, err error) {
 	return c.DoJSON(ctx, http.MethodGet, path, token, nil)
+}
+
+// GetJSONWithBody 向 path 发送带 JSON 请求体的 GET 请求。
+// server 的通知读取接口（/api/v1/public/notif/get/*）以 JSON body 传参，
+// 因此这里显式携带 body（Go 的 net/http 允许 GET 携带 body）。
+func (c *Client) GetJSONWithBody(ctx context.Context, path, token string, body any) (statusCode int, respBody []byte, err error) {
+	return c.DoJSON(ctx, http.MethodGet, path, token, body)
 }

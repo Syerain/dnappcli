@@ -155,3 +155,94 @@ type PublicInfoGetResponse struct {
 	RegisterTime string `json:"register_time"`
 	Role         string `json:"role"`
 }
+
+// ===== 通知子系统（server v0.8.x） =====
+
+// NotifLevels 与 server consts.Levels 契约一致。
+// server 端 Levels 未加 json tag，序列化键为 Go 字段名（Emergence / Importance / Postfix）。
+// Emergence 取值 A / B / C / D；Importance 取值 0-9；Postfix 为级别后缀（可为空）。
+type NotifLevels struct {
+	Emergence  string `json:"Emergence"`
+	Importance int    `json:"Importance"`
+	Postfix    string `json:"Postfix,omitempty"`
+}
+
+// NotifMarkdown 对应 server model.Markdown（json tag: md_title / md_content）。
+// 管理端 create/update 请求体的 Md 是一个对象，其内部键为 md_title / md_content。
+type NotifMarkdown struct {
+	Title   string `json:"md_title"`
+	Content string `json:"md_content"`
+}
+
+// NotifCreateBody 对应 POST /api/v1/admin/notif/create 的请求体。
+// server 端请求结构（RequestCreateNotification）未加 json tag，因此外层键需使用
+// Go 字段名（Md / TitlePreview / Levels，json 解码大小写不敏感）；内层 Md 使用
+// md_title / md_content。nid 由服务端分配，请求体不携带。
+type NotifCreateBody struct {
+	Md           NotifMarkdown `json:"Md"`
+	TitlePreview string        `json:"TitlePreview"`
+	Levels       NotifLevels   `json:"Levels"`
+}
+
+// NotifUpdateBody 对应 POST /api/v1/admin/notif/update 的请求体：
+// 替换内容字段（md_title / md_content / title_preview / levels），
+// 服务端保留 created_at / updated_at / post_by / post_at。
+type NotifUpdateBody struct {
+	Nid          uint          `json:"Nid"`
+	Md           NotifMarkdown `json:"Md"`
+	TitlePreview string        `json:"TitlePreview"`
+	Levels       NotifLevels   `json:"Levels"`
+}
+
+// NotifCreateResponse 对应 POST /api/v1/admin/notif/create 的响应体：
+// 服务端返回分配的 nid（严格正整数，删除后不复用），可直接用于后续 post。
+type NotifCreateResponse struct {
+	Message string `json:"message"`
+	Nid     uint   `json:"nid"`
+}
+
+// NotifNidBody 用于以 nid 定位单条通知的请求体：
+// GET /api/v1/public/notif/get/single 与 admin 的 post / withdraw / delete。
+type NotifNidBody struct {
+	Nid uint `json:"nid"`
+}
+
+// NotifBatchBody 对应 GET /api/v1/public/notif/get/batch 的请求体：
+// 闭区间 [nid_begin, nid_end]，需满足 nid_begin < nid_end。
+type NotifBatchBody struct {
+	NidBegin uint `json:"nid_begin"`
+	NidEnd   uint `json:"nid_end"`
+}
+
+// NotifSyncBody 对应 GET /api/v1/public/notif/get/update 的请求体：
+// client_latest_nid 为客户端已持有的最新 nid，0 表示全量同步。
+type NotifSyncBody struct {
+	ClientLatestNid uint `json:"client_latest_nid"`
+}
+
+// NotificationDTO 对应 server model.NotificationDTO（读取接口的 payload 元素）。
+// 注意：server 把 Markdown 内嵌到 DTO，因此 md_title / md_content 在顶层平铺，
+// 不是嵌套的 md 对象；不包含 ID / CreatedAt / DeletedAt 等内部字段。
+// 读取接口只返回已发布（post_at != 0）的通知；草稿/撤回对客户端不可见。
+type NotificationDTO struct {
+	MdTitle      string      `json:"md_title"`
+	MdContent    string      `json:"md_content"`
+	Nid          uint        `json:"nid"`
+	TitlePreview string      `json:"title_preview"`
+	PostBy       uint        `json:"post_by"`
+	PostAt       uint        `json:"post_at"`
+	Levels       NotifLevels `json:"levels"`
+}
+
+// NotifSingleResponse 对应 GET /api/v1/public/notif/get/single 的响应体。
+type NotifSingleResponse struct {
+	Payload NotificationDTO `json:"payload"`
+	Message string          `json:"message"`
+}
+
+// NotifBatchResponse 对应 GET /api/v1/public/notif/get/batch 与
+// GET /api/v1/public/notif/get/update 的响应体（payload 恒为数组）。
+type NotifBatchResponse struct {
+	Payload []NotificationDTO `json:"payload"`
+	Message string            `json:"message"`
+}

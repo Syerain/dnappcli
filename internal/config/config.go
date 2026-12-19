@@ -11,6 +11,12 @@ type Config struct {
 		IsColored bool `mapstructure:"isColored" default:"false"`
 	} `mapstructure:"log"`
 
+	Http struct {
+		// InsecureSkipVerify 跳过 HTTPS 证书校验（server 开启自签证书 TLS 调试时使用）；
+		// 等价于命令行全局参数 --insecure。
+		InsecureSkipVerify bool `mapstructure:"insecureSkipVerify" default:"false"`
+	} `mapstructure:"http"`
+
 	Security struct {
 		// RegistercodeEnckey 是签发注册码所用的 ed25519 私钥（十六进制）。
 		RegistercodeEnckey string `mapstructure:"registercodeEnckey"`

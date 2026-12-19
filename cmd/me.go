@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/Syerain/dnappcli/internal/client"
 	"github.com/Syerain/dnappcli/internal/model"
 
 	"github.com/spf13/cobra"
@@ -40,7 +39,7 @@ func runMe(cmd *cobra.Command, args []string) error {
 	}
 
 	ctx := context.Background()
-	c := client.New(ServerURL())
+	c := NewClient()
 	path := "/api/v1/user/" + url.PathEscape(username) + "/info"
 	code, respBody, err := c.GetJSON(ctx, path, td.AccessToken)
 	if err != nil {

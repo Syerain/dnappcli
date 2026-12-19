@@ -8,7 +8,6 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/Syerain/dnappcli/internal/client"
 	"github.com/Syerain/dnappcli/internal/model"
 
 	"github.com/spf13/cobra"
@@ -50,7 +49,7 @@ func runPublicInfo(cmd *cobra.Command, args []string) error {
 	}
 
 	ctx := context.Background()
-	c := client.New(ServerURL())
+	c := NewClient()
 	path := "/api/v1/public/user/" + url.PathEscape(args[0]) + "/info"
 	code, respBody, err := c.GetJSON(ctx, path, td.AccessToken)
 	if err != nil {
@@ -83,7 +82,7 @@ func runPublicCalendar(cmd *cobra.Command, args []string) error {
 	}
 
 	ctx := context.Background()
-	c := client.New(ServerURL())
+	c := NewClient()
 	path := "/api/v1/public/user/" + url.PathEscape(args[0]) + "/calendar"
 	code, respBody, err := c.GetJSON(ctx, path, td.AccessToken)
 	if err != nil {

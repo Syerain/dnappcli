@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/Syerain/dnappcli/internal/client"
 	"github.com/Syerain/dnappcli/internal/model"
 
 	"github.com/spf13/cobra"
@@ -45,7 +44,7 @@ func DoSignout(serverURL string) error {
 	}
 
 	ctx := context.Background()
-	c := client.New(serverURL)
+	c := NewClientFor(serverURL)
 	code, respBody, err := c.PostJSON(ctx, "/api/v1/user/signout", td.AccessToken, body)
 	if err != nil {
 		return fmt.Errorf("signout request failed: %w", err)

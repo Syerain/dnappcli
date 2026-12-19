@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/Syerain/dnappcli/internal/client"
 	"github.com/Syerain/dnappcli/internal/model"
 
 	"github.com/spf13/cobra"
@@ -32,7 +31,7 @@ func runHealth(cmd *cobra.Command, args []string) error {
 	}
 
 	ctx := context.Background()
-	c := client.New(ServerURL())
+	c := NewClient()
 	code, respBody, err := c.GetJSON(ctx, "/api/v1/public/health/db", td.AccessToken)
 	if err != nil {
 		return fmt.Errorf("health request failed: %w", err)

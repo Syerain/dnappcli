@@ -145,7 +145,7 @@ func (e *lineEditor) tabComplete() bool {
 	if strings.Contains(s, " ") {
 		return false
 	}
-	names := []string{"login", "register", "registercode", "refresh", "me", "calendar", "public", "health", "signout", "sudo", "help", "exit"}
+	names := []string{"login", "register", "registercode", "refresh", "me", "calendar", "public", "health", "notif", "signout", "sudo", "help", "exit"}
 	for _, n := range names {
 		if len(s) > 0 && strings.HasPrefix(n, s) {
 			e.buf = []rune(n)
@@ -416,6 +416,14 @@ func printREPLHelp() {
 	fmt.Print("  calendar delete                        删除课表（幂等）\r\n")
 	fmt.Print("  public info <username>                查看任意用户的脱敏资料\r\n")
 	fmt.Print("  public calendar <username>            查看任意用户的课表\r\n")
+	fmt.Print("  notif single <nid>                    获取单条已发布通知\r\n")
+	fmt.Print("  notif batch <begin> <end>             区间批量获取已发布通知（闭区间）\r\n")
+	fmt.Print("  notif sync [client_latest_nid]        增量同步已发布通知（省略/0 为全量）\r\n")
+	fmt.Print("  notif create <md_title> <md_content> [preview]  创建通知草稿（admin）\r\n")
+	fmt.Print("  notif edit <nid> <md_title> <md_content> [preview]  替换通知内容（admin）\r\n")
+	fmt.Print("  notif post <nid>                      发布通知（admin）\r\n")
+	fmt.Print("  notif withdraw <nid>                  取消发布（admin，幂等）\r\n")
+	fmt.Print("  notif delete <nid>                    软删除通知（admin，幂等）\r\n")
 	fmt.Print("  health                                数据库健康检查（需登录）\r\n")
 	fmt.Print("  sudo                                   访问管理员接口（需 admin 角色）\r\n")
 	fmt.Print("  refresh                                用 refresh_token 换发新 token 对（旧 refresh_token 作废）\r\n")

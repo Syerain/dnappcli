@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/Syerain/dnappcli/internal/client"
 	"github.com/Syerain/dnappcli/internal/config"
 	"github.com/Syerain/dnappcli/internal/utils"
 
@@ -13,6 +14,9 @@ import (
 
 // serverURLFlag 是全局 --server 参数，默认指向本地测试服务。
 var serverURLFlag string
+
+// insecureTLSFlag 是全局 --insecure 参数：跳过 HTTPS 证书校验（本地自签证书调试）。
+var insecureTLSFlag bool
 
 // appCfg 是全局加载的配置。
 var appCfg *config.Config
@@ -29,7 +33,13 @@ func init() {
 		&serverURLFlag,
 		"server",
 		"http://127.0.0.1:4703",
-		"server base URL, e.g. http://127.0.0.1:4703",
+		"server base URL, e.g. http://127.0.0.1:4703 or https://127.0.0.1:4703",
+	)
+	RootCmd.PersistentFlags().BoolVar(
+		&insecureTLSFlag,
+		"insecure",
+		false,
+		"skip TLS certificate verification (local self-signed HTTPS only)",
 	)
 }
 
@@ -70,4 +80,19 @@ func ExecuteArgs(args []string) {
 // ServerURL 返回 server 地址，去除末尾斜杠。
 func ServerURL() string {
 	return strings.TrimRight(serverURLFlag, "/")
+}
+
+// NewClient 使用当前 --server 与 TLS 选项构造 HTTP 客户端。
+func NewClient() *client.Client {
+	return NewClientFor(ServerURL())
+}
+
+// NewClientFor 使用给定 server 地址构造 HTTP 客户端；
+// TLS 跳过校验在 --insecure 或 config 的 http.insecureSkipVerify 为 true 时启用。
+func NewClientFor(serverURL string) *client.Client {
+	opts := make([]client.Option, 0, 1)
+	if insecureTLSFlag || GetConfig().Http.InsecureSkipVerify {
+		opts = append(opts, client.WithInsecureSkipVerify())
+	}
+	return client.New(serverURL, opts...)
 }
