@@ -145,7 +145,7 @@ func (e *lineEditor) tabComplete() bool {
 	if strings.Contains(s, " ") {
 		return false
 	}
-	names := []string{"login", "register", "registercode", "refresh", "me", "calendar", "public", "health", "notif", "signout", "sudo", "help", "exit"}
+	names := []string{"login", "register", "registercode", "refresh", "me", "calendar", "public", "health", "ping", "notif", "signout", "sudo", "help", "exit"}
 	for _, n := range names {
 		if len(s) > 0 && strings.HasPrefix(n, s) {
 			e.buf = []rune(n)
@@ -425,6 +425,7 @@ func printREPLHelp() {
 	fmt.Print("  notif withdraw <nid>                  取消发布（admin，幂等）\r\n")
 	fmt.Print("  notif delete <nid>                    软删除通知（admin，幂等）\r\n")
 	fmt.Print("  health                                数据库健康检查（需登录）\r\n")
+	fmt.Print("  ping                                  服务器心跳（需登录，返回 server ok version XXX）\r\n")
 	fmt.Print("  sudo                                   访问管理员接口（需 admin 角色）\r\n")
 	fmt.Print("  refresh                                用 refresh_token 换发新 token 对（旧 refresh_token 作废）\r\n")
 	fmt.Print("  signout                                退出登录（吊销本会话 refresh_token）\r\n")
